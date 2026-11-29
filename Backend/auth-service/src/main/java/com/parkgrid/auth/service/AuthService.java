@@ -41,7 +41,7 @@ public class AuthService {
         user.setName(request.getName());
         user.setEmail(request.getEmail());
 
-        user.setPassword(
+        user.setPassword( 
                 passwordEncoder.encode(request.getPassword()));
 
         user.setRole(Role.USER);
@@ -78,13 +78,17 @@ public class AuthService {
                     new RuntimeException(
                         "User not found"));
 
+        if (user.isVerified()) {
+            return "User is already verified";
+        }
+
         if (System.currentTimeMillis()
                 > user.getOtpExpiry()) {
 
             return "OTP expired";
         }
 
-        if (!user.getOtp().equals(otp)) {
+        if (user.getOtp() == null || !user.getOtp().equals(otp)) {
 
             return "Invalid OTP";
         }

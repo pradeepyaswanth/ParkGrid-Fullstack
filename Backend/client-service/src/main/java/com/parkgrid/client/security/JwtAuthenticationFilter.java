@@ -20,12 +20,10 @@ public class JwtAuthenticationFilter
 
     private final JwtService jwtService;
 
-
     public JwtAuthenticationFilter(JwtService jwtService) {
 
         this.jwtService = jwtService;
     }
-
 
     @Override
     protected void doFilterInternal(
@@ -37,8 +35,6 @@ public class JwtAuthenticationFilter
         String authorizationHeader =
                 request.getHeader("Authorization");
 
-
-        // No token
         if (authorizationHeader == null ||
                 !authorizationHeader.startsWith("Bearer ")) {
 
@@ -46,58 +42,43 @@ public class JwtAuthenticationFilter
             return;
         }
 
-
         String token =
                 authorizationHeader.substring(7);
 
+        try {
+            if (!jwtService.isValid(token)) {
+                SecurityContextHolder.clearContext();
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
 
-        // Invalid token
-        if (!jwtService.isValid(token)) {
+            String role = jwtService.extractRole(token);
+            Long userId = jwtService.extractUserId(token);
 
-            response.setStatus(
-                    HttpServletResponse.SC_UNAUTHORIZED
-            );
+            if (role == null) {
+                SecurityContextHolder.clearContext();
+                response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
+                return;
+            }
 
+            SimpleGrantedAuthority authority =
+                    new SimpleGrantedAuthority("ROLE_" + role);
+
+            UsernamePasswordAuthenticationToken authentication =
+                    new UsernamePasswordAuthenticationToken(
+                            userId != null ? userId : jwtService.extractEmail(token),
+                            null,
+                            List.of(authority)
+                    );
+
+            SecurityContextHolder
+                    .getContext()
+                    .setAuthentication(authentication);
+        } catch (Exception e) {
+            SecurityContextHolder.clearContext();
+            response.setStatus(HttpServletResponse.SC_UNAUTHORIZED);
             return;
         }
-
-
-        String role =
-                jwtService.extractRole(token);
-
-        Long userId =
-                jwtService.extractUserId(token);
-
-
-        // Token does not contain role
-        if (role == null) {
-
-            response.setStatus(
-                    HttpServletResponse.SC_UNAUTHORIZED
-            );
-
-            return;
-        }
-
-
-        SimpleGrantedAuthority authority =
-                new SimpleGrantedAuthority(
-                        "ROLE_" + role
-                );
-
-
-        UsernamePasswordAuthenticationToken authentication =
-                new UsernamePasswordAuthenticationToken(
-                        userId,
-                        null,
-                        List.of(authority)
-                );
-
-
-        SecurityContextHolder
-                .getContext()
-                .setAuthentication(authentication);
-
 
         filterChain.doFilter(request, response);
     }

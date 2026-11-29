@@ -46,6 +46,11 @@ public class BookingService {
         ParkingSlotResponse slot =
                 parkingClient.getSlot(request.getSlotId());
 
+        if (!request.getParkingId().equals(slot.getParkingId())) {
+            throw new RuntimeException(
+                    "Parking slot does not belong to the selected parking location");
+        }
+
         if (!"AVAILABLE".equals(slot.getStatus())) {
             throw new RuntimeException(
                     "Parking slot is not available");
@@ -106,8 +111,16 @@ public class BookingService {
                         durationHours
                 );
 
-        // 7. Send request to Billing Service
-        billingClient.createBill(billRequest);
+        // 7. Send request to Billing Service (compensate slot reservation if billing fails)
+        try {
+            billingClient.createBill(billRequest);
+        } catch (Exception ex) {
+            try {
+                parkingClient.updateSlot(request.getSlotId(), "AVAILABLE");
+            } catch (Exception ignored) {
+            }
+            throw ex;
+        }
 
         return convertToResponse(saved);
     }

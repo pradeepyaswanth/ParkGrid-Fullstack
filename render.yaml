@@ -1,0 +1,181 @@
+version: "1"
+
+envVarGroups:
+  - name: parkgrid-shared
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+      - key: EUREKA_URL
+        value: https://parkgrid-eureka-server.onrender.com/eureka
+      - key: JWT_SECRET
+        generateValue: true
+
+databases:
+  - name: parkgrid-db
+    plan: free
+    databaseName: parkgrid
+    user: parkgrid
+
+services:
+  - type: web
+    name: parkgrid-eureka-server
+    runtime: docker
+    rootDir: Backend/eureka-server
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - key: SPRING_PROFILES_ACTIVE
+        value: render
+
+  - type: web
+    name: parkgrid-api-gateway
+    runtime: docker
+    rootDir: Backend/api-gateway
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: parkgrid-shared
+      - key: CORS_ALLOWED_ORIGINS
+        value: http://localhost:5173,http://localhost:5174,https://*.onrender.com
+
+  - type: web
+    name: parkgrid-auth-service
+    runtime: docker
+    rootDir: Backend/auth-service
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: parkgrid-shared
+      - key: DB_HOST
+        fromDatabase:
+          name: parkgrid-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: parkgrid-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: parkgrid-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: parkgrid-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: parkgrid-db
+          property: password
+
+  - type: web
+    name: parkgrid-parking-service
+    runtime: docker
+    rootDir: Backend/parking-service
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: parkgrid-shared
+      - key: DB_HOST
+        fromDatabase:
+          name: parkgrid-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: parkgrid-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: parkgrid-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: parkgrid-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: parkgrid-db
+          property: password
+
+  - type: web
+    name: parkgrid-booking-service
+    runtime: docker
+    rootDir: Backend/booking-service
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: parkgrid-shared
+      - key: DB_HOST
+        fromDatabase:
+          name: parkgrid-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: parkgrid-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: parkgrid-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: parkgrid-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: parkgrid-db
+          property: password
+
+  - type: web
+    name: parkgrid-billing-service
+    runtime: docker
+    rootDir: Backend/billing-service
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: parkgrid-shared
+      - key: DB_HOST
+        fromDatabase:
+          name: parkgrid-db
+          property: host
+      - key: DB_PORT
+        fromDatabase:
+          name: parkgrid-db
+          property: port
+      - key: DB_NAME
+        fromDatabase:
+          name: parkgrid-db
+          property: database
+      - key: DB_USERNAME
+        fromDatabase:
+          name: parkgrid-db
+          property: user
+      - key: DB_PASSWORD
+        fromDatabase:
+          name: parkgrid-db
+          property: password
+
+  - type: web
+    name: parkgrid-client-service
+    runtime: docker
+    rootDir: Backend/client-service
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: parkgrid-shared
+
+  - type: web
+    name: parkgrid-admin-service
+    runtime: docker
+    rootDir: Backend/admin-service
+    dockerfilePath: Dockerfile
+    plan: free
+    healthCheckPath: /actuator/health
+    envVars:
+      - fromGroup: parkgrid-shared

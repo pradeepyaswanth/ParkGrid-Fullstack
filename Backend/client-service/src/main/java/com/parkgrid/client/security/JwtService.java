@@ -4,6 +4,7 @@ import java.nio.charset.StandardCharsets;
 
 import javax.crypto.SecretKey;
 
+import org.springframework.beans.factory.annotation.Value;
 import org.springframework.stereotype.Service;
 
 import io.jsonwebtoken.Claims;
@@ -13,14 +14,12 @@ import io.jsonwebtoken.security.Keys;
 @Service
 public class JwtService {
 
-    private static final String SECRET =
-            "ParkGridSecretKeyForJwtAuthentication2026VerySecureKey";
+    private final SecretKey key;
 
-    private final SecretKey key =
-            Keys.hmacShaKeyFor(
-                    SECRET.getBytes(StandardCharsets.UTF_8)
-            );
-
+    public JwtService(
+            @Value("${jwt.secret:ParkGridSecretKeyForJwtAuthentication2026VerySecureKey}") String secret) {
+        this.key = Keys.hmacShaKeyFor(secret.getBytes(StandardCharsets.UTF_8));
+    }
 
     public Claims extractAllClaims(String token) {
 
@@ -31,13 +30,11 @@ public class JwtService {
                 .getPayload();
     }
 
-
     public String extractRole(String token) {
 
         return extractAllClaims(token)
                 .get("role", String.class);
     }
-
 
     public Long extractUserId(String token) {
 
@@ -50,13 +47,11 @@ public class JwtService {
                 : null;
     }
 
-
     public String extractEmail(String token) {
 
         return extractAllClaims(token)
                 .getSubject();
     }
-
 
     public boolean isValid(String token) {
 

@@ -3,6 +3,7 @@ package com.parkgrid.parking.service;
 import java.util.List;
 
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import com.parkgrid.parking.dto.ParkingRequest;
 import com.parkgrid.parking.dto.ParkingResponse;
@@ -27,6 +28,7 @@ public class ParkingService {
     }
 
     // CREATE PARKING
+    @Transactional
     public ParkingResponse createParking(ParkingRequest request) {
 
         Parking parking = new Parking(
@@ -89,6 +91,7 @@ public class ParkingService {
 
     // UPDATE SLOT STATUS
     // Used by Booking Service
+    @Transactional
     public ParkingSlot updateSlotStatus(
             Long slotId,
             SlotStatus status) {
@@ -149,6 +152,7 @@ public class ParkingService {
     }
 
     // DELETE PARKING
+    @Transactional
     public void deleteParking(Long id) {
 
         if (!parkingRepository.existsById(id)) {
